@@ -1,0 +1,269 @@
+!@Coretaas
+config t 
+ip routing
+int Fa0/9
+no sw
+no shut
+ip address 192.168.166.185 255.255.255.192
+end
+
+!@Corebaba
+config t 
+ip routing
+int Fa0/9
+no sw
+no shut
+ip address 192.168.166.195 255.255.255.192
+end
+
+IPv4 Routing
+!@
+ip route [destination] [Mask] [Nexthop/exitinterface]
+
+!@R1
+conf t
+ip route 10.1.1.5 255.255.255.255 e1/0 10.1.1.2
+end
+
+conf t
+ip route 10.1.1.6 255.255.255.255 e1/0 10.1.1.2
+end
+
+Network static route
+conf t
+ip route 10.1.1.8 255.255.255.252 e1/0 10.1.1.2
+end
+
+
+!@R3
+conf t
+ip route 10.1.1.1 255.255.255.255 e1/1 10.1.1.5
+end
+
+
+!@R4
+Network static route
+conf t
+ip route 10.1.1.0 255.255.255.252 e1/2 10.1.1.9
+end
+
+!@R2
+Network static route
+conf t
+ip route 10.1.1.8 255.255.255.252 e1/1 10.1.1.6
+end
+
+## Floating static route
+!@A1
+conf t
+ip route 0.0.0.0 0.0.0.0 192.168.1.129 10
+ip route 0.0.0.0 0.0.0.0 192.168.1.130 20
+
+
+!@A2
+conf t
+ip route 0.0.0.0 0.0.0.0 192.168.1.130 10
+ip route 0.0.0.0 0.0.0.0 192.168.1.129 20
+
+!@P1
+conf t
+ ip route 192.168.1.130 255.255.255.255 10.2.1.2
+ end
+
+!@P2
+conf t
+ ip route 192.168.1.128 255.255.255.224 10.2.1.2
+ ip route 192.168.1.129 255.255.255.255 10.2.1.1
+ end
+
+!@R4
+conf t
+ router eigrp 100
+  no auto-summary
+  network 10.1.4.8 0.0.0.3
+  network 10.1.4.4 0.0.0.3
+  end
+
+!@C1
+config t
+ router eigrp 100
+  no auto-summary
+  network 10.1.4.4 0.0.0.3
+  network 10.2.1.0 0.0.0.255
+  network 10.2.2.0 0.0.0.255
+  network 192.168.1.128 0.0.0.31
+end
+
+
+!@C2
+config t
+ router eigrp 100
+  no auto-summary
+  network 10.1.4.8 0.0.0.3
+  network 10.2.1.0 0.0.0.255
+  network 10.2.2.0 0.0.0.255
+  network 192.168.1.128 0.0.0.31
+end
+
+
+#OSPF
+3.3.3.3
+10.1.1.8
+10.1.1.4
+
+!@R3
+conf t
+router ospf 1
+router-id 3.3.3.3
+network 3.3.3.3 0.0.0.0 area 0
+network 10.1.1.4 0.0.0.3 area 0
+network 10.1.1.8 0.0.0.3 area 34
+end
+sh ip ospf neigh
+
+
+!@R4
+conf t
+router ospf 1
+router-id 4.4.4.4
+network 4.4.4.4 0.0.0.0 area 34
+network 10.1.1.8 0.0.0.3 area 34
+end
+sh ip ospf neigh
+
+
+!@R2
+conf t
+no router ospf 1
+router ospf 1
+router-id 2.2.2.2
+network 2.2.2.2 0.0.0.0 area 0
+network 10.1.1.0 0.0.0.3 area 12
+network 10.1.1.4 0.0.0.3 area 0
+end
+sh ip ospf neigh
+
+!@R1
+conf t
+ router ospf 1
+  router-id 1.1.1.1
+  exit
+ int lo1
+  ip ospf 1 area 12
+  exit
+ int e1/0
+  ip ospf 1 area 12
+  end
+
+!@R3
+conf t
+int e1/2
+ no ip ospf network point-to-point
+end
+sh ip ospf neigh
+
+!@R3R4
+show ip ospf int e1/2
+
+!@R4
+conf t
+ int e1/2
+  ip ospf network point-to-point
+  end
+
+!@R2
+conf t
+ int e1/2
+  ip ospf priority 255
+  end
+
+!@R1
+conf t
+ int e1/0
+  ip ospf priority 0
+  end
+
+
+Redistribution
+
+!@R4
+config T
+ router eigrp 100
+  redistribute ospf 1 metric 10000 100 255 1 1500
+  exit
+ router ospf 1
+  redistribute eigrp 100 subnets
+end
+
+####   BGP
+
+!@R1
+conf t
+ router bgp 1
+  bgp log-neighbor-changes
+   neighbor 208.8.8.4 remote-as 45
+   neighbor 207.7.7.2 remote-as 2
+   neighbor 209.9.9.3 remote-as 3
+   address-family ipv4
+	neighbor 208.8.8.4 activate
+    neighbor 207.7.7.2 activate
+    neighbor 209.9.9.3 activate
+    network 207.7.7.0 mask 255.255.255.0
+    network 208.8.8.0 mask 255.255.255.0
+    network 209.9.9.0 mask 255.255.255.0
+    end
+
+
+
+!@I2
+config t
+ router bgp __
+ bgp log-neighbor-changes
+ neighbor 32.3.2.3 remote-as 3
+ neighbor 25.2.5.5  remote-as 45
+ neighbor 24.2.4.4  remote-as 45
+ neighbor 207.7.7.1  remote-as 1
+ address-family ipv4
+  neighbor 32.3.2.3  active
+  neighbor 25.2.5.5  active
+  neighbor 24.2.4.4  active
+  neighbor 207.7.7.1  active
+  network 32.3.2.0 mask 255.255.255.0
+  network 25.2.5.0 mask 255.255.255.0
+  network 24.2.4.0 mask 255.255.255.0
+  network 207.7.7.0 mask 255.255.255.0
+  network 22.22.22.22 mask 255.255.255.255
+  end
+
+!@R1
+conf t
+ ip route 0.0.0.0 0.0.0.0 208.8.8.4 10
+ ip route 0.0.0.0 0.0.0.0 209.9.9.3 20
+ ip route 0.0.0.0 0.0.0.0 207.7.7.2 30
+ router ospf 1
+  default-information originate
+  end
+
+
+!@R1
+R1#config t
+Enter configuration commands, one per line.  End with CNTL/Z.
+R1(config)#int e1/0
+R1(config-if)#ip nat inside
+R1(config-if)#int ran
+R1(config-if)#int range e1/1-3
+R1(config-if-range)#ip nat outside
+R1(config-if-range)#end
+R1#
+
+!@R1 - match traffic
+conf t
+ access-list 1 permit 10.0.0.0 0.255.255.255
+ access-list 1 permit 172.16.0.0 0.15.255.255
+ access-list 1 permit 192.168.0.0 0.0.255.255
+
+!@R1  - Configure PAT
+conf t
+ip nat inside source list 1 int e1/2 overload
+end
+
