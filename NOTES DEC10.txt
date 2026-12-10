@@ -1,0 +1,368 @@
+Fork the D4 Repository
+cd desktop/_ccna_d3
+git clone --branch ccna https://github.com/4rthurcyber08/rivan_day4
+
+
+### 1. OSPF Configuration
+Refer to the Topology (OSPF Configuration.png)   
+All routers are configured with IP addressing EXCEPT for the link between R1 & R3.  
+Finish the configuration by completing the ff:  
+
+Task 1.  
+	Using the 172.16.160.0/21 network,   
+	- assign the 1st VALID ip address on R1's e0/1 interface.
+	- assign the Last VALID ip address on R3's e0/1 interface.
+
+ANSWER HERE  
+Task 1.  
+~~~
+@R1
+conf t
+ interface e0/1
+  ip add 172.16.160.1 255.255.248.0
+  no shut
+  end
+
+@R3
+conf t
+ interface e0/1
+  ip add 172.16.160.2 255.255.248.0
+  no shut
+  end
+
+
+### SSH Config
+
+!@CORETaas
+conf t
+username admin priv 15 secret pass
+username intern priv 1 secret pass
+line vty 0 14 
+ login local 
+ transport input all
+ip domain-name ccna.sec
+hostname CoreTAAS-SEC-31
+crypto key generate rsa
+
+### use to access other PC
+net use \\10.32.1.10\ipc$ /user:administrator
+
+### to check open ports
+PS C:\Users\Administrator> nmap -v 10.32.1.10
+
+### to check for stablished connection
+PS C:\Users\Administrator> netstat -n -p tcp | findstr 445
+PS C:\Users\Administrator> netstat -n -p tcp | findstr 22
+
+## POE - 802.3af
+
+##Physical layer
+1. Voltage
+2. Interface: Copper, Light, RF
+3. Transmission 
+
+-software.cisco.com
+FCS: Frame check sequence
+runts: less than 64bytes
+giants: Frame that is larger than the config MTU
+
+
+!@CorebBABA - monitor session command - Switch port analyzer (SPAN)
+conf t
+int fa0/9
+no ip add
+sw
+monitor session 1 source interface fa0/3,fa0/5,fa0/7
+monitor session 1 destination interface fa0/1,fa0/9
+end
+
+TCP/UDP
+1. 802.3af,at,bt
+2. Mac address
+3. IP
+4. PORTS 69:
+   Ports
+   - 69 (TFTP)
+   - 2000
+   - 5060 (SIP)
+5. RTP ( Real Time Protocol) 
+   Note: Wala kay RTP ay SAW
+6. Codec | Common Codex: G711, G729
+7. APP RTP Player
+
+### RivanVMs>Csr1000v
+UTM-PH (192.168.102.11)
+UTM-JP (192.168.102.12)
+User: admin
+Pass: pass
+
+
+### Accesslist
+!@PH,JP
+conf t
+ip route 0.0.0.0 0.0.0.0 208.8.8.2
+ip domain lookup
+ip name-server 8.8.8.8 1.1.1.1
+end
+ping 8.8.8.8
+ping www.google.com
+
+### Standard ACL
+!@PH
+ping pornhub.com - 66.254.114.41
+ping redtube.com - 66.254.114.238
+ping faketaxi.com - 66.254.114.234
+ping bangbros.com - 66.254.114.234
+ping youporn.com - 66.254.114.79
+ping pinayflix.com - 104.21.55.88
+ping iyottube.com - 208.77.20.35
+ping xhamster.com - 104.16.4.81
+ping badjojo.com - 74.206.167.226
+ping sulasok.tv - 172.67.159.23
+ping erome.com - 138.199.24.211
+ping crazyshit.com - 172.67.222.130
+
+
+!@UTM-PH
+config t
+ no ip access-list standard FWP1
+ ip access-list standard FWP1           --->>> Access list name
+  deny 66.254.114.0 0.0.0.255
+  deny host 172.67.146.93
+  deny 208.77.20.35 0.0.0.0
+  deny 104.0.0.0 0.255.255.255
+  deny host 74.206.167.226
+  deny host 138.199.24.211
+  permit any
+ int gi 1
+  ip access-group FWP1 in
+  end
+show ip access-list int g1
+
+####
+!@CMD to determine how many IP address
+nslookup -type=www www.sulasok.tv 8.8.8.8
+
+!@CMD - 
+nslookup -type=www www.thepiratebay.org 8.8.8.8
+nslookup -type=www www.limetorrents.com 8.8.8.8
+nslookup -type=www www.hentaisites.com 8.8.8.8
+nslookup -type=www www.iptorrents.com 8.8.8.8
+
+### Block Torrents
+www.thepiratebay.org  - 162.159.136.6
+                        162.159.137.6
+www.limetorrents.com  - 172.67.203.31
+                        104.21.74.130
+www.hentaisites.com  -  172.67.173.147
+                        104.21.30.199
+www.iptorrents.com  -   5.253.85.173
+                        5.253.85.177
+                        5.253.85.176
+                        5.253.85.174
+                        5.253.85.175
+
+
+!@UTM-PH
+config t
+ no ip access-list standard FWP1
+ ip access-list standard FWP1          
+  deny 5.253.85.0 0.0.0.255
+  deny 162.159.0.0 0.0.255.255
+  deny 104.21.0.0 0.0.255.255
+  deny 104.0.0.0 0.255.255.255
+  deny 172.67.0.0 0.0.255.255
+  deny host 104.21.30.199
+  permit any
+ int gi 1
+  ip access-group FWP1 in
+  end
+show ip access-list int g1
+
+!@Cisco
+conf t 
+int gi 1
+no ip access-group FWD1 in
+end
+show ip 
+
+===================================================================
+#### Use to suspend telnet - Ctrl + shift + 6 + X - then type disco
+===================================================================
+
+Windows R - then type c:\\Windows\System32\drivers\etc
+
+
+### Protect you GAMBLING SITES
+Create an extended ACL named FWP4
+Open only the following ports:
+  http, https, ping, ssh, dns
+   80    443    x    22   53
+Formula:
+|  PROTOCOL       |  HACKER  |  VICTIM  |  PORT         |
+| ---             | ---      | ---      | ---           |
+| TCP/UDP/ICMP/IP |   ANY    |          |  Dest.Port eq |
+
+
+!@UTM-PH
+conf t
+ no ip access-list extended FWP4
+ ip access-list extended FWP4
+ permit tcp Any host www.bet100.com eq 80 log
+ permit tcp Any host www.bet100.com eq 443 log
+ permit icmp Any host www.bet100.com log
+ permit tcp Any host www.bet100.com eq 22 log
+ permit tcp Any host www.bet100.com eq 53 log
+ Int gi 1
+  ip access-group FWP4 in
+  end
+
+PORT    STATE SERVICE
+22/tcp  open  ssh
+53/tcp  open  domain
+80/tcp  open  http
+443/tcp open  https
+MAC Address: 00:0C:29:8B:91:C6 (VMware)
+
+open only telnet, sql, domain, ftp, ping  
+
+!@UTM-PH
+conf t
+ no ip access-list extended FWP5
+ ip access-list extended FWP5
+  permit tcp Any host www.bet100.com eq 23 log
+  permit tcp Any host www.bet100.com eq 3306 log
+  permit icmp Any host www.bet100.com log
+  permit tcp Any host www.bet100.com eq 53 log
+  permit tcp Any host www.bet100.com eq 21 log
+ int gi 1
+  ip access-group FWP5 in
+  end
+
+
+ sccp,      sip,    imap,  smtp,   pop3,  ftp,   tftp,    ntp
+TCP:2000 TCP:5060 TCP:143 TCP:25 TCP:110 TCP:21 UDP:69  UDP:123
+
+
+###3 Firewall zones
+1. inside  -  PORTS/LAN
+2. Outside - WLAN
+3. DMZ
+
+!@JP
+conf t
+no ip route 0.0.0.0 0.0.0.0 208.8.8.2
+ip route 0.0.0.0 0.0.0.0 208.8.8.11
+end
+
+!@PH
+conf t
+no ip route 0.0.0.0 0.0.0.0 208.8.8.2
+ip route 0.0.0.0 0.0.0.0 208.8.8.12
+end
+
+
+!@BLDG-PH/JP
+sudo su
+adduser admin
+> pass
+> pass
+
+##### NAT and Portforwarding
+
+!@UTM-PH/UTM-JP
+conf t
+no ip route 0.0.0.0 0.0.0.0 208.8.8.12
+no ip route 0.0.0.0 0.0.0.0 208.8.8.11
+ip route 0.0.0.0 0.0.0.0 208.8.8.2
+end
+ping 8.8.8.8
+
+1. Define INSIDE and OUTSIDE
+!@UTM-PH
+conf t
+int g1
+ip nat outside
+int g3
+ip nat inside
+!
+ip access-list extended INTERNET
+permit ip 10.11.11.96 0.0.0.31 any
+!
+ip nat inside source list INTERNET int g1 overload
+end
+
+#### PORTFORWARDING
+!@UTM-PH
+conf t
+ip nat inside source static tcp 10.11.11.101 80 208.8.8.80 8080
+ip nat inside source static tcp 10.11.11.101 22 208.8.8.80 2222
+
+!@UTM-JP     10.21.21.208 /28
+10.21.21.211 JP > 208.8.8.90
+      22        > 2525
+      80        > 1775
+      443       > 8443
+
+!@UTM-JP
+conf t
+int g1
+ip nat outside
+int g3
+ip nat inside
+!
+ip access-list extended INTERNET
+permit ip 10.21.21.208 0.0.0.15 any
+!
+ip nat inside source list INTERNET int g1 overload
+end
+
+#### PORTFORWARDING
+!@UTM-JP
+conf t
+ip nat inside source static tcp 10.21.21.211 80 208.8.8.90 1775
+ip nat inside source static tcp 10.21.21.211 22 208.8.8.90 2525
+ip nat inside source static tcp 10.21.21.211 443 208.8.8.90 8443
+
+!@To erase clear database first
+clear ip nat trans *
+
+
+=====
+Fork the DEVOPS Repository
+cd desktop/_ccna_d3
+git clone https://github.com/4rthurcyber08/sshautomate
+
+
+==== NOTESSSSSS ====
+JSON always starts on "{"
+- Need double quote
+- Case sensitive
+
+====================
+
+Serialization lang
+1. XML
+2. JSON
+
+Point of contact
+1. control plane
+2. management plane
+3. Data plane
+
+YANG - 
+
+## NETCONF (-P 830)
+*Format XML via "XML Tools" by Josh Johnson*
+
+RESCONF
+Protocol: HTTPS
+Port: 443
+Serialization: JSON/XML
+Methods: HTTP Methods (GET,PUT, PATCH, DELETE)
+
+NETCONF
+Protocol: SSH
+Port:     830
+Serialization: XML
+Methods: RPC (GET,Get-config, DELETE-Config)
